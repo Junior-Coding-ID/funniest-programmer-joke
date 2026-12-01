@@ -18,8 +18,8 @@ One-line programmer joke for the make.fun bounty
   stack trace is now the only evidence they have.
 - Chosen as the final lock after analysis by two independent AIs (ChatGPT and
   Gemini), a blind cross-duel in both directions, and a tie-break: it beat the
-  runner-up on a real twist in the last words (K2), and the trimmed 77-byte
-  form beat the 87-byte form on economy (K5) with K1–K4 tied.
+  runner-up on a real twist in the last words, and the trimmed 77-byte form
+  beat the 87-byte form on economy with the other criteria tied.
 
 ## How to run
 
@@ -36,14 +36,14 @@ no dependencies — Node API only).
 - `main.ts` — writes `output/entry.txt` with the exact final-lock text, no
   trailing newline. Aborts (non-zero exit) if the text fails any gate check
   (byte length 77, one line, pure ASCII, no surrounding whitespace).
-- `test-entry.mjs` — test harness: 28 checks on `output/entry.txt`
+- `test-entry.mjs` — test harness: 25 checks on `output/entry.txt`
   (byte/character length, one line, no trailing newline, pure ASCII, exact
-  match, word-by-word structure, punctuation counts).
+  match, word-by-word structure, punctuation counts, last-byte and sha256 pin).
 - `LICENSE` — MIT.
 
 ## Test results
 
-28/28 checks pass (see `node test-entry.mjs`).
+25/25 checks pass (see `node test-entry.mjs`).
 
 ## Bounty facts
 

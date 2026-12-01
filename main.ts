@@ -1,66 +1,44 @@
-// main.ts — Funniest Programmer Joke (make.fun bounty u-mfnakmal-...-c4710802)
-//
-// Writes the final-lock one-liner to output/entry.txt, exactly as locked:
-//   "An angry user emailed us a stack trace; thank god, our logging died in March."
-// 77 characters / 77 bytes UTF-8, one line, pure ASCII, no trailing newline.
-//
-// Node API only — no external dependencies. Erasable TypeScript only,
-// so it runs directly with `node main.ts` (Node >= 23.6).
+// main.ts — Funniest Programmer Joke (make.fun entry)
+// Writes the final-lock one-liner to output/entry.txt, byte-exact.
+// Node API only, no dependencies. The output path is anchored to this
+// file's own location (import.meta.url), never to the working directory.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// ---------------------------------------------------------------------------
-// The entry — FINAL LOCK, verbatim. Do not edit a single character.
-// ---------------------------------------------------------------------------
-const JOKE: string =
+const JOKE =
   "An angry user emailed us a stack trace; thank god, our logging died in March.";
 
-const EXPECTED_BYTES: number = 77;
-const EXPECTED_CHARS: number = 77;
-
-// ---------------------------------------------------------------------------
-// Self-check: the gate the bounty enforces (entry.txt UTF-8, 1-140 chars,
-// one line, a programming joke, not whitespace-only).
-// Any failure aborts with a non-zero exit before anything is written.
-// ---------------------------------------------------------------------------
-function fail(message: string): never {
-  console.error(`SELF-CHECK FAILED: ${message}`);
+function fail(msg: string): never {
+  console.error(`gate failed: ${msg}`);
   process.exit(1);
 }
 
-const encoded: Buffer = Buffer.from(JOKE, "utf8");
-
-if (encoded.length !== EXPECTED_BYTES) {
-  fail(`byte length is ${encoded.length}, expected ${EXPECTED_BYTES}`);
-}
-if ([...JOKE].length !== EXPECTED_CHARS) {
-  fail(`character length is ${[...JOKE].length}, expected ${EXPECTED_CHARS}`);
-}
+// --- self-checks on the locked text, before writing anything ---
+const bytes = Buffer.from(JOKE, "utf8");
+if (bytes.length !== 77) fail(`byte length ${bytes.length}, expected 77`);
+if (JOKE.length !== 77) fail(`char length ${JOKE.length}, expected 77`);
 if (JOKE.includes("\n") || JOKE.includes("\r")) {
-  fail("entry must be exactly one line");
+  fail("entry must be a single line");
 }
-if (JOKE.trim() !== JOKE) {
-  fail("entry must not have leading or trailing whitespace");
-}
-if (JOKE.length === 0) {
-  fail("entry must not be empty or whitespace-only");
-}
-for (let i = 0; i < encoded.length; i++) {
-  if (encoded[i] >= 128) {
-    fail(`non-ASCII byte ${encoded[i]} at offset ${i}`);
+if (JOKE !== JOKE.trim()) fail("entry has leading/trailing whitespace");
+for (let i = 0; i < JOKE.length; i++) {
+  if (JOKE.charCodeAt(i) > 127) {
+    fail(`non-ASCII character at index ${i}`);
   }
 }
 
-// ---------------------------------------------------------------------------
-// Write output/entry.txt next to this script, byte-exact, no trailing newline.
-// ---------------------------------------------------------------------------
-const here: string = dirname(fileURLToPath(import.meta.url));
-const outDir: string = join(here, "output");
-const outFile: string = join(outDir, "entry.txt");
+// --- resolve the output path from this file, not from cwd ---
+const here = dirname(fileURLToPath(import.meta.url));
+const outDir = join(here, "output");
+const outFile = join(outDir, "entry.txt");
 
+// Create the output directory if missing. Never delete it: on the
+// grader it can be a bind mount, and removing it fails the run.
 mkdirSync(outDir, { recursive: true });
-writeFileSync(outFile, encoded);
 
-console.log(`wrote ${outFile} (${encoded.length} bytes, 1 line, ASCII)`);
+// Write the exact bytes of the locked text — no trailing newline.
+writeFileSync(outFile, JOKE, "utf8");
+
+console.log(`wrote ${outFile} (${bytes.length} bytes)`);

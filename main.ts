@@ -31,7 +31,10 @@ for (let i = 0; i < JOKE.length; i++) {
 
 // --- resolve the output path from this file, not from cwd ---
 const here = dirname(fileURLToPath(import.meta.url));
-const outDir = join(here, "output");
+// On the grader the repo is read-only (/bot) and the writable output
+// directory is given via MAKEFUN_OUTPUT_DIR (value /output). Locally
+// the env var is unset, so fall back to <repo>/output.
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || join(here, "output");
 const outFile = join(outDir, "entry.txt");
 
 // Create the output directory if missing. Never delete it: on the
